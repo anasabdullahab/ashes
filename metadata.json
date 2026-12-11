@@ -1,0 +1,6 @@
+{
+  "name": "Ashpur: Mission 1 — Bhook",
+  "description": "A 2.5D side-scrolling cel-shaded stealth, runner, brawler, and puzzle narrative game set in the sunlit bazaars of Ashpur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
