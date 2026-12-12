@@ -86,10 +86,11 @@ export const BEAT5_LAYOUT = {
   length: 470,
   ladderX: 20,
   roofY: 3.8,
+  // Gaps are 4 u: Kai's roof jump covers about 5 u (see tuning.ts)
   roofs: [
     { id: 'b5_r1', startX: 20, endX: 120, y: 3.8 },
-    { id: 'b5_r2', startX: 128, endX: 220, y: 3.8 },
-    { id: 'b5_r3', startX: 228, endX: 300, y: 3.8 },
+    { id: 'b5_r2', startX: 124, endX: 220, y: 3.8 },
+    { id: 'b5_r3', startX: 224, endX: 300, y: 3.8 },
   ] as RoofSegmentDef[],
   obstacles: [
     { id: 'b5_tank', x: 150, y: 3.8, width: 1.9, height: 1.25, kind: 'water_tank', route: 'roof' },

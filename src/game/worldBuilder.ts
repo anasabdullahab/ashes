@@ -432,7 +432,7 @@ function addBazaarBackdropBuildings(
   const step = isAlley ? 6.5 : 8.5;
   const awningPalette = [0xc94938, 0x3b7a78, 0xd9922b, 0x8f4058];
   const facadePalette = isAlley
-    ? [0x594d48, 0x4d4341, 0x63554d]
+    ? [0xc4b0a4, 0xb09f98, 0xd0bbab]
     : isLane
       ? [0x9e7158, 0xb88663, 0x875f4e]
       : [0xc99c72, 0xd9ae82, 0xb58362, 0xc98b68];

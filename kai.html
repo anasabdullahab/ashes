@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kai model</title>
+<style>
+body{margin:0;overflow:hidden;background:#e9dccb;font:15px system-ui}
+#b{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;padding:10px;max-height:30vh;overflow:auto}
+button{font:inherit;padding:7px 11px;border:1px solid #7b5737;border-radius:6px;background:#fff8ee;color:#3a2a1c;cursor:pointer}
+button.on{background:#efab30}
+</style>
+</head>
+<body>
+<div id="b"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.append(r.domElement);
+const s = new THREE.Scene();
+s.background = new THREE.Color(0xe9dccb);
+const c = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+c.position.set(1.6, 1.4, 4);
+const o = new OrbitControls(c, r.domElement);
+o.target.set(0, 0.95, 0);
+o.update();
+s.add(new THREE.HemisphereLight(0xffffff, 0xc9a98a, 1.5));
+const l = new THREE.DirectionalLight(0xfff0d8, 2);
+l.position.set(2, 4, 4);
+s.add(l);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 40), new THREE.MeshBasicMaterial({ color: 0xd8c3a5 }));
+floor.rotation.x = -Math.PI / 2;
+s.add(floor);
+const ramp = new THREE.DataTexture(new Uint8Array([150, 215, 255]), 3, 1, THREE.RedFormat);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
+ramp.needsUpdate = true;
+const size = () => { r.setSize(innerWidth, innerHeight); c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); };
+addEventListener('resize', size);
+size();
+
+const g = await new GLTFLoader().loadAsync('/assets/models/kai.glb');
+s.add(g.scene);
+let m;
+g.scene.traverse((x) => { if (x.isSkinnedMesh) m = x; });
+m.material = new THREE.MeshToonMaterial({ map: m.material.map, vertexColors: true, gradientMap: ramp });
+m.frustumCulled = false;
+const ink = new THREE.MeshBasicMaterial({ color: 0x1d120d, side: THREE.BackSide });
+ink.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.0055;'); };
+const ol = new THREE.SkinnedMesh(m.geometry, ink);
+ol.bind(m.skeleton, m.bindMatrix);
+ol.frustumCulled = false;
+m.parent.add(ol);
+
+const mix = new THREE.AnimationMixer(g.scene);
+const play = (n) => {
+  mix.stopAllAction();
+  const a = g.animations.find((x) => x.name === n);
+  if (a) mix.clipAction(a).play(); else m.skeleton.pose();
+  for (const b of document.querySelectorAll('button')) b.classList.toggle('on', b.textContent === n);
+};
+for (const a of g.animations) {
+  const b = document.createElement('button');
+  b.textContent = a.name;
+  b.onclick = () => play(a.name);
+  document.getElementById('b').append(b);
+}
+play('Idle_Loop');
+const ck = new THREE.Timer();
+let hold = false;
+r.setAnimationLoop((t) => { ck.update(t); if (!hold) mix.update(ck.getDelta()); r.render(s, c); });
+
+// used by the screenshot test
+window.shot = (n, t, x, y, z, ty = 0.95) => {
+  hold = true;
+  play(n);
+  mix.setTime(t);
+  c.position.set(x, y, z);
+  o.target.set(0, ty, 0);
+  o.update();
+  document.getElementById('b').style.display = 'none';
+  r.render(s, c);
+};
+window.ready = 1;
+</script>
+</body>
+</html>

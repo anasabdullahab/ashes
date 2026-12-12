@@ -369,11 +369,12 @@ export class BhookGameEngine {
     this.worldRefs = buildBeatWorld(this.scene, beat, this.maxAnisotropy);
 
     // Update lighting & fog atmosphere per beat
+    this.hemiLight.intensity = beat === 4 || beat === 6 ? 1.6 : 0.95;
     if (beat === 4 || beat === 6) {
       this.scene.fog = new THREE.Fog(0x4c4246, 18, 56);
       this.keyLight.color.setHex(0xebd2b5);
-      this.keyLight.intensity = 1.25;
-      this.hemiLight.color.setHex(0x6d7d94);
+      this.keyLight.intensity = 2.0;
+      this.hemiLight.color.setHex(0x9fb0c8);
     } else if (beat === 7) {
       this.scene.fog = new THREE.Fog(0xc48266, 22, 68);
       this.keyLight.color.setHex(0xffbe7d);
@@ -812,10 +813,9 @@ export class BhookGameEngine {
           this.onRoof = true;
           soundEngine.setAmbience('wind_roof');
         }
-      } else if (!overRoof && this.onRoof && this.kaiY < BEAT5_LAYOUT.roofY - 0.1) {
-        // Safely dropped off roof back to bazaar street!
-        this.onRoof = false;
-        soundEngine.setAmbience('bazaar_day');
+      } else if (this.onRoof && this.kaiY < BEAT5_LAYOUT.roofY - 0.55) {
+        // Too low to land on a roof any more
+        this.leaveRoof();
       }
     }
 
@@ -860,10 +860,7 @@ export class BhookGameEngine {
       this.kaiY = floorY;
       this.kaiVy = 0;
       this.kaiGrounded = true;
-      if (floorY === 0 && this.onRoof) {
-        this.onRoof = false;
-        soundEngine.setAmbience('bazaar_day');
-      }
+      if (floorY === 0 && this.onRoof) this.leaveRoof();
     } else {
       this.kaiGrounded = false;
     }
@@ -957,6 +954,14 @@ export class BhookGameEngine {
         this.triggerEnding(this.nazar < 50 ? 'happy' : 'followed');
       }
     }
+  }
+
+  // Back to the street: falling into a gap costs a heart, the end of the last roof is a safe drop
+  private leaveRoof(): void {
+    this.onRoof = false;
+    soundEngine.setAmbience('bazaar_day');
+    const lastRoofEnd = BEAT5_LAYOUT.roofs[BEAT5_LAYOUT.roofs.length - 1].endX;
+    if (this.kaiX < lastRoofEnd) this.takeDamage(this.tuning.grubGapHitPenalty);
   }
 
   private updateBeat4Arena(dt: number): void {
